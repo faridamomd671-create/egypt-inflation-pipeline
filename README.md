@@ -70,7 +70,7 @@ The cumulative effect is the part that is easy to miss: the price index went fro
 **2. Egypt's inflation is regional, not global.** In 2023 the world median was
 **5.9%** and the median of ten peer economies **3.3%**, while Egypt sat at 33.9%,
 the **9th highest of 175** reporting countries (worst 5.1%). Egypt has been in the
-worst 10% of countries in four of the last eight years.
+worst 10% of countries in five of the last eight years.
 
 **3. The 1980s were the only comparable decade.** Average inflation by decade:
 2.9% (1960s), 7.8% (1970s), **17.4% (1980s)**, 10.5% (1990s), 7.5% (2000s),
