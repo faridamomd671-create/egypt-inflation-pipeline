@@ -1,72 +1,45 @@
-:root {
-  --bg: #04060c;
-  --panel: #0b0f18;
-  --line: #1a2130;
-  --text: #eaf0f8;
-  --muted: #8d99ae;
-  --cyan: #22d3ee;
-  --violet: #8b5cf6;
-  --gold: #f0b429;
-}
-
-* { box-sizing: border-box; }
+/* Plain styling, light background, system font. Nothing fancy. */
 
 body {
-  margin: 0;
-  padding: 40px 24px 64px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  max-width: 860px;
+  background: #ffffff;
+  color: #222222;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
   line-height: 1.6;
 }
 
-header, main, footer, .kpis { max-width: 980px; margin: 0 auto; }
+h1 { font-size: 28px; margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 4px; }
 
-.eyebrow {
-  margin: 0 0 8px;
-  color: var(--cyan);
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+p { margin: 0 0 16px; }
+
+code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: #f3f3f3;
+  padding: 1px 4px;
 }
 
-h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; }
-h2 { margin: 0 0 4px; font-size: 18px; }
-
-.lede { margin: 0 0 32px; color: var(--muted); max-width: 62ch; }
-code { color: var(--violet); font-size: 0.92em; }
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+figure {
+  margin: 0 0 40px;
 }
 
-.kpi {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px 18px;
+figcaption p {
+  color: #555555;
+  font-size: 14px;
 }
 
-.kpi .value { font-size: 26px; font-weight: 600; color: var(--cyan); }
-.kpi .label { color: var(--muted); font-size: 13px; }
-
-.card {
-  margin: 0 0 28px;
-  padding: 20px 22px 12px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+canvas {
+  max-width: 100%;
 }
-
-figcaption p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 
 footer {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #dddddd;
+  color: #555555;
+  font-size: 14px;
 }
