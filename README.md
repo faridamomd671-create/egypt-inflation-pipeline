@@ -1,77 +1,98 @@
-# Egypt inflation, 1960-2025
+# Egypt: an end-to-end inflation pipeline
 
-I built this to answer a question I kept coming back to: how bad has inflation in
-Egypt actually been, and is it worse here than in the countries around us?
+**Question.** How has consumer price inflation in Egypt moved since 1960, how does
+Egypt compare with nearby economies and with the rest of the world, and what does
+the latest reading actually tell us?
 
-The data is the World Bank's World Development Indicators: the consumer price
-index (`FP.CPI.TOTL`, 2010 = 100) and annual inflation (`FP.CPI.TOTL.ZG`). I
-downloaded both from Our World in Data, which serves the same WDI series as plain
-CSV files, so there is no API key and no rate limit to deal with.
+**Answer in one line:** inflation peaked at 33.9% in 2023, the highest year in the
+65-year series, and the price level multiplied 4.5 times between 2015 and 2025.
 
-## What is in here
+## Data
 
-- `notebooks/01_data_collection.ipynb` - downloads the two files, keeps only real
-  countries, checks the two series against each other, and writes the clean CSVs.
-- `notebooks/02_sql_analysis.ipynb` - loads them into DuckDB, runs
-  `sql/queries.sql`, prints the tables and draws the four charts.
-- `sql/queries.sql` - the questions, as SQL (window functions, a CTE for the peer
-  group, medians).
-- `dashboard/index.html` - a small Chart.js page that reads a JSON file written by
-  the first notebook.
-- `outputs/` - the four charts used below.
+| | |
+|---|---|
+| Source | World Bank, *World Development Indicators* |
+| Series | `FP.CPI.TOTL` (consumer price index, 2010 = 100), `FP.CPI.TOTL.ZG` (inflation, annual %) |
+| Retrieved from | [Our World in Data](https://ourworldindata.org/) mirror of WDI, which serves the same series as plain CSV |
+| Coverage | Egypt 1960-2025; 192 countries for the comparison, 1990-2025 |
+| Snapshot | 17 December 2026 |
+
+The raw files are committed under `data/raw/` so the results can be reproduced
+without a network connection. Re-running the first notebook downloads them again.
+
+## What is here
+
+```
+notebooks/01_data_collection.ipynb   download, clean, validate, export
+notebooks/02_sql_analysis.ipynb      run sql/queries.sql, print tables, draw charts
+sql/queries.sql                      every question the project asks, as named SQL
+dashboard/index.html                 static page: three charts, no server needed
+data/                                clean CSVs + the raw snapshot
+outputs/                             the four charts used below
+```
 
 ## How to run it
 
-```
-python -m venv .venv
-source .venv/bin/activate
+```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-jupyter lab
+
+jupyter lab            # run 01, then 02, top to bottom
+python -m http.server  # then open http://localhost:8000/dashboard/
 ```
 
-Run notebook 01 and then notebook 02, top to bottom. Notebook 01 needs internet
-once; after that everything runs from the snapshot in `data/raw/`.
+Notebook 01 needs internet once, to download the two CSVs. Everything after that
+works offline, because the snapshot is in the repo.
 
-## What I found
+## Method, briefly
 
-**2023 was the worst year in the series, at 33.9%.** That is above the 2017 peak
-of 29.5% and above the 1980s maximum of 23.9%. It came down to 28.3% in 2024 and
-14.1% in 2025, but the average of the last three years is still 25.4%.
+1. **Collect.** Two WDI series, downloaded with a retry wrapper, saved untouched.
+2. **Clean.** Keep rows with a real ISO-3 country code (this drops OWID's
+   aggregates such as "World" and "Low-income countries"); join the CPI index and
+   the inflation rate on the year.
+3. **Validate.** Recompute the year-on-year change from the CPI index and compare
+   it with the published inflation rate. The largest difference across 65 years is
+   **0.0000 percentage points**, so the two files describe the same price level
+   and no year is misaligned.
+4. **Analyse in SQL** with DuckDB: window functions (`LAG`, `RANK`, rolling
+   frames), a CTE for the peer group, and `MEDIAN` for the cross-country
+   comparison.
+5. **Visualise** in matplotlib (committed PNGs) and in a small static Chart.js page.
 
-**The price level is the part that surprised me.** The index goes from 156.8 in
-2015 to 711.6 in 2025, so prices multiplied 4.54 times in ten years. One year's
-inflation rate hides that completely.
+## Three findings
 
-**It looks regional rather than worldwide.** In 2023 the world median was 5.9% and
-the median of ten neighbouring economies 3.3%, while Egypt was at 33.9%, the 9th
-highest of 175 reporting countries. Egypt has been in the worst 10% of countries
-in five of the last eight years.
+**1. 2023 is the highest year in the series.** Inflation reached **33.9%** in 2023,
+above the 2017 peak of **29.5%** and the 1980s maximum of **23.9%**. It eased to
+28.3% in 2024 and **14.1%** in 2025, but the three-year average is still **25.4%**.
+The cumulative effect is the part that is easy to miss: the price index went from
+156.8 in 2015 to 711.6 in 2025, so prices multiplied **4.54 times** in ten years.
 
-**High inflation is the normal case here, not an accident.** Inflation was above
-10% in 34 of the 66 years. The 1980s averaged 17.4% and the 2020s so far 16.7%.
+**2. Egypt's inflation is regional, not global.** In 2023 the world median was
+**5.9%** and the median of ten peer economies **3.3%**, while Egypt sat at 33.9%,
+the **9th highest of 175** reporting countries (worst 5.1%). Egypt has been in the
+worst 10% of countries in five of the last eight years.
 
-![Annual inflation in Egypt, 1960-2025](outputs/egypt_inflation_1960_2025.png)
-![Egypt, its neighbours and the world](outputs/egypt_vs_world_median.png)
-![Consumer price index, log scale](outputs/cpi_index_log.png)
-![Share of countries with higher inflation than Egypt](outputs/egypt_global_rank.png)
+**3. The 1980s were the only comparable decade.** Average inflation by decade:
+2.9% (1960s), 7.8% (1970s), **17.4% (1980s)**, 10.5% (1990s), 7.5% (2000s),
+12.5% (2010s), 16.7% (2020s so far). Inflation exceeded 10% in **34 of 66 years**,
+so high inflation is the historical norm for this economy rather than an
+aberration.
 
-## What does not work well
+## Limitations
 
-- The data is annual. A year like 2023 hides a very uneven path inside it, and the
-  2025 number covers the year to date in this release, not a finished year.
-- I compare countries with medians, not means. A mean is useless here: one
-  hyperinflation (Lebanon, 221% in 2023) moves it by several points.
-- The peer group is my own choice of ten countries. A different ten would move the
-  peer median.
-- The rank uses every country that reported that year (164-189 of them), so the
+- Annual, not monthly: a year like 2023 hides a very uneven path inside it, and
+  the 2025 figure covers the year to date in the WDI release.
+- The CPI is a national average basket; it says nothing about how the price path
+  differs by governorate or income group.
+- Rankings use every country that reported that year (164-189 of them), so the
   denominator changes slightly from year to year.
-- The CPI is a national average basket. It says nothing about how prices moved in
-  a particular governorate or for a particular income group.
-- Nothing here is causal. The series shows what happened, not why.
+- No causal claim is made here. The series shows what happened, not why; exchange
+  rate, subsidy and import shocks are all candidates that this dataset cannot
+  separate.
 
-## One check I ran
+## Charts
 
-The CPI index and the published inflation rate are two series built from the same
-index, so I recomputed the yearly change from the index and compared it with the
-published rate. The largest difference across 65 years is 0.0000 percentage
-points, which means the two files are aligned year by year and the join is right.
+![Inflation 1960-2025](outputs/egypt_inflation_1960_2025.png)
+![Egypt against peers and the world](outputs/egypt_vs_world_median.png)
+![Price level, log scale](outputs/cpi_index_log.png)
+![Global rank](outputs/egypt_global_rank.png)
